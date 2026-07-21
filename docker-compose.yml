@@ -1,0 +1,44 @@
+
+
+services:
+  # Сервис базы данных PostgreSQL
+  db:
+    image: postgres:15-alpine
+    container_name: todo-postgres
+    environment:
+      POSTGRES_DB: todo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - todo-network
+    restart: unless-stopped
+
+  # Сервис Node.js приложения
+  app:
+    build:
+      context: .
+      dockerfile: dockerfile
+    container_name: todo-app
+    ports:
+      - "3000:3000"
+    environment:
+      PGHOST: db
+      PGDATABASE: todo
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    depends_on:
+      - db
+    networks:
+      - todo-network
+    restart: unless-stopped
+
+networks:
+  todo-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
