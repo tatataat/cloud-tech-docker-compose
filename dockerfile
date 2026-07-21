@@ -1,8 +1,15 @@
-FROM node:12-alpine
-# Adding build tools to make yarn install work on Apple silicon / arm64 machines
-RUN apk add --no-cache python2 g++ make
-RUN apk add bash
+FROM node:20-alpine
+
+RUN apk add --no-cache python3 make g++
+
 WORKDIR /app
-COPY . .
+
+COPY package*.json ./
+
 RUN yarn install --production
+
+COPY . .
+
+EXPOSE 3000
+
 CMD ["node", "src/index.js"]
